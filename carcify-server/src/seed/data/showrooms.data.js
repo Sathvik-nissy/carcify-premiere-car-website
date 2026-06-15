@@ -1,0 +1,58 @@
+const showrooms = [
+  {
+    name: 'Carcify Mumbai Showroom',
+    address: '123 Bandra Kurla Complex, BKC Road',
+    city: 'Mumbai',
+    state: 'Maharashtra',
+    phone: '+91-22-1234-5678',
+    email: 'mumbai@carcify.com',
+    coordinates: { lat: 19.0596, lng: 72.8656 },
+  },
+  {
+    name: 'Carcify Delhi Showroom',
+    address: '45 Connaught Place, Inner Circle',
+    city: 'New Delhi',
+    state: 'Delhi',
+    phone: '+91-11-2345-6789',
+    email: 'delhi@carcify.com',
+    coordinates: { lat: 28.6315, lng: 77.2167 },
+  },
+  {
+    name: 'Carcify Bangalore Showroom',
+    address: '78 MG Road, Indiranagar',
+    city: 'Bangalore',
+    state: 'Karnataka',
+    phone: '+91-80-3456-7890',
+    email: 'bangalore@carcify.com',
+    coordinates: { lat: 12.9716, lng: 77.5946 },
+  },
+  {
+    name: 'Carcify Hyderabad Showroom',
+    address: '12 Road No. 36, Jubilee Hills',
+    city: 'Hyderabad',
+    state: 'Telangana',
+    phone: '+91-40-4567-8901',
+    email: 'hyderabad@carcify.com',
+    coordinates: { lat: 17.4325, lng: 78.4071 },
+  },
+  {
+    name: 'Carcify Chennai Showroom',
+    address: '56 Anna Salai, Nandanam',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    phone: '+91-44-5678-9012',
+    email: 'chennai@carcify.com',
+    coordinates: { lat: 13.0604, lng: 80.2496 },
+  },
+  {
+    name: 'Carcify Pune Showroom',
+    address: '89 FC Road, Shivajinagar',
+    city: 'Pune',
+    state: 'Maharashtra',
+    phone: '+91-20-6789-0123',
+    email: 'pune@carcify.com',
+    coordinates: { lat: 18.5204, lng: 73.8567 },
+  },
+];
+
+module.exports = showrooms;

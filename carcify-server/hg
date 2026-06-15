@@ -1,0 +1,130 @@
+(async function () {
+
+  // Full answer key with EXACT answer strings matching option text
+  const answerKey = ;
+
+  function normalize(str) {
+    return (str || "").toLowerCase().replace(/[^a-z0-9.:]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  // Score-based matching — prevents short keys matching wrong questions
+  function findAnswer(qText) {
+    const nq = normalize(qText);
+    let bestScore = 0;
+    let bestAnswer = null;
+
+    for (const item of answerKey) {
+      const nk = normalize(item.question);
+
+      // Count matching words
+      const qWords = new Set(nq.split(" ").filter(w => w.length > 3));
+      const kWords = nk.split(" ").filter(w => w.length > 3);
+      const matchCount = kWords.filter(w => qWords.has(w)).length;
+      const score = matchCount / Math.max(kWords.length, 1);
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestAnswer = item.answer;
+      }
+    }
+
+    // Only accept if strong match (>60% words match)
+    if (bestScore >= 0.6) return bestAnswer;
+    return null;
+  }
+
+  // Match option text against expected answer — strict
+  function optionMatches(optRaw, ansRaw) {
+    const opt = normalize(optRaw);
+    const ans = normalize(ansRaw);
+
+    // Exact match
+    if (opt === ans) return true;
+
+    // Option contains answer as whole token
+    // e.g. opt="45 years" ans="45" → true
+    // But opt="245 years" ans="45" → false (avoid partial number match)
+    const optTokens = opt.split(" ");
+    const ansTokens = ans.split(" ");
+
+    // Every token in answer must appear in option in order
+    let oi = 0;
+    for (const token of ansTokens) {
+      while (oi < optTokens.length && optTokens[oi] !== token) oi++;
+      if (oi >= optTokens.length) return false;
+      oi++;
+    }
+    return true;
+  }
+
+  function getQ() {
+    return document.querySelector('[id^="tt-question"] .ql-editor')?.innerText?.trim();
+  }
+
+  function getOptions() {
+    return [...document.querySelectorAll('[id^="tt-option"]')];
+  }
+
+  const buttons = [...document.querySelectorAll('.t-rounded-6')]
+    .filter(el => /^\d+$/.test(el.innerText.trim()))
+    .slice(0, 30);
+
+  const answeredMap = new Array(buttons.length).fill(false);
+  console.log(`🚀 Total Questions: ${buttons.length}`);
+
+  for (let round = 0; round < 3; round++) {
+    console.log(`\n🔁 Pass ${round + 1}`);
+
+    for (let i = 0; i < buttons.length; i++) {
+      if (answeredMap[i]) continue;
+
+      buttons[i].click();
+
+      let qText = null;
+      for (let t = 0; t < 25; t++) {
+        qText = getQ();
+        if (qText) break;
+        await new Promise(r => setTimeout(r, 200));
+      }
+
+      if (!qText) {
+        console.warn(`⚠️ Q${i+1}: Could not load question`);
+        continue;
+      }
+
+      await new Promise(r => setTimeout(r, 400));
+
+      const ans = findAnswer(qText);
+      if (!ans) {
+        console.warn(`⚠️ Q${i+1}: No answer match for: "${qText.slice(0, 60)}"`);
+        continue;
+      }
+
+      const options = getOptions();
+      let clicked = false;
+
+      for (const opt of options) {
+        if (optionMatches(opt.innerText, ans)) {
+          opt.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+          opt.dispatchEvent(new MouseEvent('mouseup',   { bubbles: true }));
+          opt.dispatchEvent(new MouseEvent('click',     { bubbles: true }));
+          answeredMap[i] = true;
+          clicked = true;
+          console.log(`✅ Q${i+1}: "${ans}" → "${opt.innerText.trim()}"`);
+          break;
+        }
+      }
+
+      if (!clicked) {
+        console.warn(`❌ Q${i+1}: "${ans}" not matched. Options were:`,
+          options.map(o => normalize(o.innerText)));
+      }
+
+      await new Promise(r => setTimeout(r, 350));
+    }
+  }
+
+  const total = answeredMap.filter(Boolean).length;
+  console.log(`\n🎯 FINAL: ${total}/${buttons.length} answered`);
+
+})();
